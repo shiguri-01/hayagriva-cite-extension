@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hayagriva Citation Clipper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <div class="topbar">
+        <div class="select-wrap">
+          <select id="typeSelect" aria-label="タイプ">
+            <option value="web">web</option>
+            <option value="article">article</option>
+            <option value="video">video</option>
+            <option value="report">report</option>
+            <option value="misc">misc</option>
+          </select>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.5 6.5L8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <label class="switch">
+          <span class="switch-label">アクセス日</span>
+          <input id="includeAccessDate" type="checkbox" checked />
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </div>
+
+      <div id="notice" class="notice hidden" role="status"></div>
+
+      <textarea
+        id="yamlOutput"
+        class="yaml-editor"
+        spellcheck="false"
+        aria-label="Hayagriva YAML"
+      ></textarea>
+
+      <button id="copyBtn" class="btn-copy" type="button">
+        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="5.5" y="5.5" width="7.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.35" />
+          <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H4.5A1.5 1.5 0 0 0 3 3.5V9a1.5 1.5 0 0 0 1.5 1.5h1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+        </svg>
+        <span id="copyBtnLabel">コピー</span>
+      </button>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
