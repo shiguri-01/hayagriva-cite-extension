@@ -1,4 +1,5 @@
 import { extractPageMetadata } from "./lib/extract.js";
+import { changeType, changeAccessDate, editorState } from "./lib/editor.js";
 import {
   buildHayagrivaYaml,
   cleanUrl,
@@ -16,8 +17,10 @@ const elements = {
   copyBtnLabel: document.getElementById("copyBtnLabel"),
 };
 
-let currentEntry = null;
 let copyTimer = null;
+let copying = false;
+let ready = false;
+let loadNotice = "";
 
 function showNotice(message) {
   if (!message) {
@@ -29,20 +32,43 @@ function showNotice(message) {
   elements.notice.classList.remove("hidden");
 }
 
-function autoResize() {
-  elements.yamlOutput.style.height = "auto";
-  elements.yamlOutput.style.height = `${Math.min(Math.max(elements.yamlOutput.scrollHeight + 2, 214), 360)}px`;
+function syncControls() {
+  const state = editorState(elements.yamlOutput.value);
+  elements.typeSelect.disabled = !ready || !state.type;
+  elements.includeAccessDate.disabled = !ready || state.accessDate === undefined;
+  if (state.type) elements.typeSelect.value = state.type;
+  if (state.accessDate !== undefined) elements.includeAccessDate.checked = state.accessDate;
+  elements.copyBtn.disabled = !ready || !elements.yamlOutput.value.trim();
+  elements.copyBtn.setAttribute("aria-busy", String(copying));
 }
 
-function renderYaml() {
-  if (!currentEntry) return;
-  elements.yamlOutput.value = buildHayagrivaYaml({
-    ...currentEntry,
-    type: elements.typeSelect.value,
-    includeAccessDate: elements.includeAccessDate.checked,
-    accessDate: formatLocalDate(),
-  });
+function resetCopyFeedback() {
+  clearTimeout(copyTimer);
+  elements.copyBtnLabel.textContent = "コピー";
+  elements.copyBtn.classList.remove("copied");
+}
+
+function onEdit() {
+  resetCopyFeedback();
+  syncControls();
   autoResize();
+  showNotice(loadNotice);
+}
+
+function applyEdit(edit) {
+  if (!edit) {
+    syncControls();
+    return;
+  }
+  elements.yamlOutput.setRangeText(edit.text, edit.start, edit.end, "preserve");
+  onEdit();
+}
+
+function autoResize() {
+  const scrollTop = elements.yamlOutput.scrollTop;
+  elements.yamlOutput.style.height = "auto";
+  elements.yamlOutput.style.height = `${Math.min(Math.max(elements.yamlOutput.scrollHeight + 2, 214), 360)}px`;
+  elements.yamlOutput.scrollTop = scrollTop;
 }
 
 function setMetadata(meta) {
@@ -56,7 +82,7 @@ function setMetadata(meta) {
     siteName: meta.siteName,
   });
 
-  currentEntry = {
+  const entry = {
     key,
     type: meta.type || "web",
     title: meta.title || "",
@@ -69,12 +95,14 @@ function setMetadata(meta) {
     arxiv: meta.arxiv || "",
   };
 
-  elements.typeSelect.value = currentEntry.type;
-  renderYaml();
+  elements.yamlOutput.value = buildHayagrivaYaml({ ...entry, accessDate: formatLocalDate() });
+  ready = true;
+  elements.yamlOutput.disabled = false;
+  onEdit();
 }
 
 async function loadCurrentTab() {
-  showNotice("");
+  showNotice("引用情報を取得しています…");
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab) {
@@ -95,7 +123,7 @@ async function loadCurrentTab() {
     };
 
     if (!/^https?:\/\//i.test(tab.url || "") || tab.id === undefined) {
-      showNotice("基本情報（タイトル・URL）のみ取得しました。");
+      loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
       setMetadata(fallback);
       return;
     }
@@ -105,9 +133,11 @@ async function loadCurrentTab() {
         target: { tabId: tab.id },
         func: extractPageMetadata,
       });
-      setMetadata(results?.[0]?.result || fallback);
+      const meta = results?.[0]?.result;
+      if (!meta) loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
+      setMetadata(meta || fallback);
     } catch {
-      showNotice("基本情報（タイトル・URL）のみ取得しました。");
+      loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
       setMetadata(fallback);
     }
   } catch {
@@ -116,29 +146,62 @@ async function loadCurrentTab() {
 }
 
 async function copyYaml() {
+  if (!ready || copying || !elements.yamlOutput.value.trim()) return;
+  const value = elements.yamlOutput.value;
+  copying = true;
+  resetCopyFeedback();
+  syncControls();
+  let success = false;
   try {
-    await navigator.clipboard.writeText(elements.yamlOutput.value);
+    await navigator.clipboard.writeText(value);
+    success = true;
   } catch {
-    elements.yamlOutput.focus();
-    elements.yamlOutput.select();
-    document.execCommand("copy");
+    // Keep the caret, selection, and focus intact when using the legacy fallback.
+    const editor = elements.yamlOutput;
+    const focused = document.activeElement;
+    const selection = [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
+    const scroll = [editor.scrollLeft, editor.scrollTop];
+    try {
+      // Do not copy changed text after an asynchronous clipboard failure.
+      if (editor.value === value) {
+        editor.focus();
+        editor.select();
+        success = document.execCommand("copy");
+      }
+    } catch {
+      success = false;
+    } finally {
+      editor.setSelectionRange(...selection);
+      focused?.focus();
+      [editor.scrollLeft, editor.scrollTop] = scroll;
+    }
+  } finally {
+    copying = false;
+    syncControls();
   }
 
+  if (!success) {
+    showNotice("コピーできませんでした。YAMLを選択して手動でコピーしてください。");
+    return;
+  }
+  showNotice(loadNotice);
+  if (elements.yamlOutput.value !== value) return;
   elements.copyBtnLabel.textContent = "コピーしました";
   elements.copyBtn.classList.add("copied");
-  if (copyTimer) clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => {
-    elements.copyBtnLabel.textContent = "コピー";
-    elements.copyBtn.classList.remove("copied");
-  }, 1500);
+  copyTimer = setTimeout(resetCopyFeedback, 1500);
 }
 
-elements.typeSelect.addEventListener("change", renderYaml);
-elements.includeAccessDate.addEventListener("change", renderYaml);
+elements.typeSelect.addEventListener("change", () => {
+  applyEdit(changeType(elements.yamlOutput.value, elements.typeSelect.value));
+});
+elements.includeAccessDate.addEventListener("change", () => {
+  applyEdit(changeAccessDate(elements.yamlOutput.value, elements.includeAccessDate.checked, formatLocalDate()));
+});
+elements.yamlOutput.addEventListener("input", onEdit);
 elements.copyBtn.addEventListener("click", copyYaml);
 
 document.addEventListener("keydown", (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+  if (!event.isComposing && (event.metaKey || event.ctrlKey) && event.key === "Enter") {
     event.preventDefault();
     copyYaml();
   }

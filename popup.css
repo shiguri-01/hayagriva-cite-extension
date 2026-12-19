@@ -190,12 +190,13 @@ body {
   background: var(--surface);
   color: var(--text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.6;
   tab-size: 2;
   resize: none;
-  white-space: pre;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
   scrollbar-width: thin;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -242,4 +243,26 @@ body {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+}
+
+.btn-copy:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.btn-copy:disabled,
+.select-wrap select:disabled,
+.switch:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-copy:disabled:hover {
+  background: var(--btn-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
 }
