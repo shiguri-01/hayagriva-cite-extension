@@ -77,7 +77,7 @@ test('failed fallback reports failure, not success, and restores selection', asy
   ui.yamlOutput.focus();
   await ui.copyBtn.fire('click');
   assert.match(ui.notice.textContent, /コピーできませんでした/);
-  assert.equal(ui.copyBtn.classList.contains('copied'), false);
+  assert.equal(ui.copyBtnLabel.textContent, 'コピー');
   assert.equal(ui.yamlOutput.selectionStart, 2);
   assert.equal(ui.yamlOutput.selectionEnd, 5);
   assert.equal(document.activeElement, ui.yamlOutput);
@@ -127,5 +127,5 @@ test('repeated copy during a pending write does not duplicate it or copy new edi
   rejectWrite(Error('denied'));
   await pending;
   assert.equal(fallbacks, 0);
-  assert.equal(ui.copyBtn.classList.contains('copied'), false);
+  assert.equal(ui.copyBtnLabel.textContent, 'コピー');
 });

@@ -45,7 +45,6 @@ function syncControls() {
 function resetCopyFeedback() {
   clearTimeout(copyTimer);
   elements.copyBtnLabel.textContent = "コピー";
-  elements.copyBtn.classList.remove("copied");
 }
 
 function onEdit() {
@@ -187,7 +186,6 @@ async function copyYaml() {
   showNotice(loadNotice);
   if (elements.yamlOutput.value !== value) return;
   elements.copyBtnLabel.textContent = "コピーしました";
-  elements.copyBtn.classList.add("copied");
   copyTimer = setTimeout(resetCopyFeedback, 1500);
 }
 
