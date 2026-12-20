@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildHayagrivaYaml,
   cleanUrl,
+  formatLocalDate,
   formatYamlString,
   generateCitationKey,
   normalizeDate,
@@ -23,6 +24,11 @@ test("normalizeDate handles ISO, slash, year-month, year-only, and English dates
   assert.equal(normalizeDate("2023"), "2023");
   assert.equal(normalizeDate("May 5, 2025"), "2025-05-05");
   assert.equal(normalizeDate("invalid-date"), "");
+});
+
+test("formatLocalDate uses the local calendar date for the access date", () => {
+  assert.equal(formatLocalDate(new Date(2026, 0, 1, 0, 30)), "2026-01-01");
+  assert.equal(formatLocalDate(new Date(2026, 11, 31, 23, 30)), "2026-12-31");
 });
 
 test("formatYamlString quotes strings with YAML special syntax", () => {
