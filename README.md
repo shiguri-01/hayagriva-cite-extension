@@ -1,18 +1,18 @@
 # Hayagriva Citation Clipper
 
-開いているページの引用情報をHayagriva YAML形式で取得する、Chrome拡張機能です。
+A Chrome extension that extracts citation metadata from the active tab in Hayagriva YAML format.
 
-## インストール
+## Installation
 
-1. このリポジトリをダウンロードまたはcloneします。
-2. Chromeで`chrome://extensions/`を開き、デベロッパーモードをオンにします。
-3. 「パッケージ化されていない拡張機能を読み込む」から`manifest.json`のあるフォルダを選択します。
+1. Download or clone this repository.
+2. Open `chrome://extensions/` in Chrome and enable Developer mode.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
 
-## 使い方
+## Usage
 
-拡張機能のアイコンをクリックすると、開いているページのYAMLが表示され、コピーできます。
+Click the extension icon to view and copy the Hayagriva YAML for the current page.
 
-## 開発
+## Development
 
 ```bash
 npm test

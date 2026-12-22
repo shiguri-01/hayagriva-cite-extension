@@ -66,9 +66,9 @@ test('manually edited YAML is copied and never regenerated on type change', asyn
   assert.match(ui.yamlOutput.value, /^my-key:\n  type: article\n  title: Edited/m);
   await ui.copyBtn.fire('click');
   assert.deepEqual(copies, [ui.yamlOutput.value]);
-  assert.equal(ui.copyBtnLabel.textContent, 'コピーしました');
+  assert.equal(ui.copyBtnLabel.textContent, 'Copied');
   ui.yamlOutput.fire('input');
-  assert.equal(ui.copyBtnLabel.textContent, 'コピー');
+  assert.equal(ui.copyBtnLabel.textContent, 'Copy');
 });
 
 test('failed fallback reports failure, not success, and restores selection', async () => {
@@ -76,8 +76,8 @@ test('failed fallback reports failure, not success, and restores selection', asy
   ui.yamlOutput.setSelectionRange(2, 5, 'forward');
   ui.yamlOutput.focus();
   await ui.copyBtn.fire('click');
-  assert.match(ui.notice.textContent, /コピーできませんでした/);
-  assert.equal(ui.copyBtnLabel.textContent, 'コピー');
+  assert.match(ui.notice.textContent, /Failed to copy/);
+  assert.equal(ui.copyBtnLabel.textContent, 'Copy');
   assert.equal(ui.yamlOutput.selectionStart, 2);
   assert.equal(ui.yamlOutput.selectionEnd, 5);
   assert.equal(document.activeElement, ui.yamlOutput);
@@ -86,7 +86,7 @@ test('failed fallback reports failure, not success, and restores selection', asy
 test('successful legacy fallback reports success and restores focus', async () => {
   const ui = await setup({write: async () => {throw Error('denied');}, fallback: () => true});
   await ui.copyBtn.fire('click');
-  assert.equal(ui.copyBtnLabel.textContent, 'コピーしました');
+  assert.equal(ui.copyBtnLabel.textContent, 'Copied');
   assert.equal(document.activeElement, ui.copyBtn);
   ui.yamlOutput.fire('input');
 });
@@ -94,7 +94,7 @@ test('successful legacy fallback reports success and restores focus', async () =
 test('missing active tab leaves copy unavailable; absent metadata uses fallback', async () => {
   let ui = await setup({query: async () => []});
   assert.equal(ui.copyBtn.disabled, true);
-  assert.match(ui.notice.textContent, /見つかりません/);
+  assert.match(ui.notice.textContent, /No active tab found/);
   ui = await setup({extract: async () => []});
   assert.equal(ui.copyBtn.disabled, false);
   assert.match(ui.yamlOutput.value, /title: Page/);
@@ -126,5 +126,5 @@ test('repeated copy during a pending write does not duplicate it or copy new edi
   rejectWrite(Error('denied'));
   await pending;
   assert.equal(fallbacks, 0);
-  assert.equal(ui.copyBtnLabel.textContent, 'コピー');
+  assert.equal(ui.copyBtnLabel.textContent, 'Copy');
 });

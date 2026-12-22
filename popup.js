@@ -43,7 +43,7 @@ function syncControls() {
 
 function resetCopyFeedback() {
   clearTimeout(copyTimer);
-  elements.copyBtnLabel.textContent = "コピー";
+  elements.copyBtnLabel.textContent = "Copy";
 }
 
 function onEdit() {
@@ -100,11 +100,11 @@ function setMetadata(meta) {
 }
 
 async function loadCurrentTab() {
-  showNotice("引用情報を取得しています…");
+  showNotice("Extracting citation metadata…");
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab) {
-      showNotice("アクティブなタブが見つかりませんでした。");
+      showNotice("No active tab found.");
       return;
     }
 
@@ -135,7 +135,7 @@ async function loadCurrentTab() {
       setMetadata(fallback);
     }
   } catch {
-    showNotice("タブ情報の取得に失敗しました。");
+    showNotice("Failed to retrieve tab information.");
   }
 }
 
@@ -175,12 +175,12 @@ async function copyYaml() {
   }
 
   if (!success) {
-    showNotice("コピーできませんでした。YAMLを選択して手動でコピーしてください。");
+    showNotice("Failed to copy. Please select the YAML and copy it manually.");
     return;
   }
   showNotice("");
   if (elements.yamlOutput.value !== value) return;
-  elements.copyBtnLabel.textContent = "コピーしました";
+  elements.copyBtnLabel.textContent = "Copied";
   copyTimer = setTimeout(resetCopyFeedback, 1500);
 }
 

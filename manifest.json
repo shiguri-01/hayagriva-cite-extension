@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "Hayagriva Citation Clipper",
   "version": "1.0.0",
-  "description": "開いているWebページからTypst用のHayagriva YAML引用アイテムを取得・コピーするChrome拡張機能",
+  "description": "Chrome extension to extract and copy Hayagriva YAML citation items for Typst from the active tab",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "action": {
-    "default_title": "Hayagriva YAMLを取得",
+    "default_title": "Get Hayagriva YAML",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
