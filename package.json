@@ -2,6 +2,7 @@
   "name": "hayagriva-cite-extension",
   "version": "1.0.0",
   "description": "Chrome extension to extract Hayagriva YAML citation items for Typst from the active tab",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "node --test"
