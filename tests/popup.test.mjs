@@ -97,7 +97,6 @@ test('missing active tab leaves copy unavailable; absent metadata uses fallback'
   assert.match(ui.notice.textContent, /見つかりません/);
   ui = await setup({extract: async () => []});
   assert.equal(ui.copyBtn.disabled, false);
-  assert.match(ui.notice.textContent, /基本情報/);
   assert.match(ui.yamlOutput.value, /title: Page/);
 });
 

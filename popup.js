@@ -20,7 +20,6 @@ const elements = {
 let copyTimer = null;
 let copying = false;
 let ready = false;
-let loadNotice = "";
 
 function showNotice(message) {
   if (!message) {
@@ -51,7 +50,7 @@ function onEdit() {
   resetCopyFeedback();
   syncControls();
   autoResize();
-  showNotice(loadNotice);
+  showNotice("");
 }
 
 function applyEdit(edit) {
@@ -122,7 +121,6 @@ async function loadCurrentTab() {
     };
 
     if (!/^https?:\/\//i.test(tab.url || "") || tab.id === undefined) {
-      loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
       setMetadata(fallback);
       return;
     }
@@ -132,11 +130,8 @@ async function loadCurrentTab() {
         target: { tabId: tab.id },
         func: extractPageMetadata,
       });
-      const meta = results?.[0]?.result;
-      if (!meta) loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
-      setMetadata(meta || fallback);
+      setMetadata(results?.[0]?.result || fallback);
     } catch {
-      loadNotice = "基本情報（タイトル・URL）のみ取得しました。";
       setMetadata(fallback);
     }
   } catch {
@@ -183,7 +178,7 @@ async function copyYaml() {
     showNotice("コピーできませんでした。YAMLを選択して手動でコピーしてください。");
     return;
   }
-  showNotice(loadNotice);
+  showNotice("");
   if (elements.yamlOutput.value !== value) return;
   elements.copyBtnLabel.textContent = "コピーしました";
   copyTimer = setTimeout(resetCopyFeedback, 1500);
